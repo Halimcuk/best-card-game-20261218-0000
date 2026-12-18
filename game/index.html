@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KOPITIAM CLASH 1978</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--cream:#f7ead2;--paper:#fff8e7;--green:#14532d;--green2:#1b6b3a;--brick:#b3402a;--turmeric:#e9a820;--ink:#2b2118;--kopi:#6b3410;--roti:#c47b12;--telur:#d97706;--teh:#15803d}
+  body{font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at 50% 0%,#8a5a33 0,#5d3a1e 55%,#3d2612 100%);color:var(--ink);min-height:100vh;overflow-x:hidden}
+  #app{max-width:1280px;margin:0 auto;padding:8px 14px 10px}
+  header{display:flex;align-items:center;gap:14px;background:var(--green);color:var(--cream);border:4px solid var(--turmeric);border-radius:14px;padding:7px 16px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+  header h1{font-size:30px;letter-spacing:2px;white-space:nowrap}
+  header h1 span{color:var(--turmeric)}
+  .rep{flex:1;text-align:center}
+  .rep b{font-size:21px}
+  .bar{height:13px;background:#0008;border-radius:7px;overflow:hidden;border:1px solid #fff6;margin-top:2px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--turmeric),#ffd75e);transition:width .5s}
+  .bar.foe i{background:linear-gradient(90deg,var(--brick),#ff8a70)}
+  .pill{background:var(--cream);color:var(--ink);border-radius:20px;padding:5px 13px;font-weight:bold;font-size:16px;white-space:nowrap;border:2px solid var(--turmeric)}
+  .rowlabel{display:flex;justify-content:space-between;align-items:center;color:var(--cream);font-size:17px;font-weight:bold;margin:7px 4px 4px;text-shadow:0 1px 3px #000}
+  .rowlabel .read{background:#0009;border:1px solid var(--turmeric);border-radius:14px;padding:2px 12px;color:#ffd75e}
+  .hand{display:flex;gap:12px;justify-content:center;min-height:142px}
+  .card{width:150px;height:196px;background:linear-gradient(165deg,var(--paper),#f3dfba);border:4px solid var(--ink);border-radius:14px;padding:8px 10px;position:relative;box-shadow:0 5px 12px rgba(0,0,0,.5);flex:0 0 auto}
+  .card.small{width:122px;height:150px;padding:6px 8px}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start}
+  .card .val{font-size:44px;font-weight:bold;line-height:.95}
+  .card.small .val{font-size:32px}
+  .card .cost{background:var(--turmeric);border:2px solid var(--ink);border-radius:50%;width:44px;height:44px;text-align:center;font-weight:bold;font-size:19px;line-height:1;padding-top:5px}
+  .card.small .cost{width:36px;height:36px;font-size:16px}
+  .card .cost small{display:block;font-size:9px;letter-spacing:1px}
+  .card .icon{text-align:center;margin:2px 0}
+  .card .icon svg{width:62px;height:52px}
+  .card.small .icon svg{width:42px;height:34px}
+  .card .suit{text-align:center;font-size:21px;font-weight:bold;letter-spacing:3px}
+  .card.small .suit{font-size:16px}
+  .card .name{text-align:center;font-style:italic;font-size:15px}
+  .card .key{position:absolute;bottom:5px;left:9px;background:var(--ink);color:var(--cream);border-radius:5px;padding:1px 7px;font-size:13px;font-family:monospace}
+  .card .beats{position:absolute;bottom:5px;right:9px;font-size:12px;font-weight:bold}
+  .card.kopi{border-color:var(--kopi)} .card.kopi .val,.card.kopi .suit{color:var(--kopi)}
+  .card.roti{border-color:var(--roti)} .card.roti .val,.card.roti .suit{color:var(--roti)}
+  .card.telur{border-color:var(--telur)} .card.telur .val,.card.telur .suit{color:var(--telur)}
+  .card.teh{border-color:var(--teh)} .card.teh .val,.card.teh .suit{color:var(--teh)}
+  .card.playable{cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .card.playable:hover{transform:translateY(-12px) rotate(-1deg);box-shadow:0 14px 22px rgba(0,0,0,.55)}
+  .card.locked{opacity:.45;filter:grayscale(.7)}
+  .card.hinted{outline:5px solid #ffd75e;outline-offset:2px;transform:translateY(-10px)}
+  #table{display:flex;gap:14px;align-items:stretch;margin-top:6px}
+  #trick{position:relative;flex:1;background:linear-gradient(160deg,#1b6b3a,#0e3d21);border:4px solid #8a5a33;border-radius:16px;display:flex;align-items:center;justify-content:center;gap:26px;padding:8px;min-height:150px;box-shadow:inset 0 0 40px #000a}
+  .slot{text-align:center;color:var(--cream);font-weight:bold}
+  .slot .empty{width:122px;height:142px;border:3px dashed #fff7;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:15px;padding:8px}
+  #trick::before{content:'WARUNG KOPI · PONTIANAK · 1978';position:absolute;top:10px;left:0;right:0;text-align:center;color:#ffffff2e;font-size:30px;font-weight:bold;letter-spacing:4px}
+  #vs{font-size:34px;color:var(--turmeric);font-weight:bold;text-shadow:0 2px 4px #000}
+  #side{width:300px;display:flex;flex-direction:column;gap:8px}
+  .panel{background:var(--cream);border:3px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:15px}
+  .panel b.title{display:block;font-size:16px;letter-spacing:1px;color:var(--brick)}
+  #wheel{font-size:16px;font-weight:bold;text-align:center;line-height:1.5}
+  #log{min-height:58px;font-style:italic}
+  #controls{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:8px;color:var(--cream);font-size:15px}
+  button{font-family:inherit;font-size:17px;font-weight:bold;background:var(--turmeric);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:7px 20px;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+  button:hover{background:#ffd75e}
+  .overlay{position:fixed;inset:0;background:rgba(20,12,4,.82);display:none;align-items:center;justify-content:center;z-index:10;padding:18px}
+  .overlay.show{display:flex}
+  .sheet{background:linear-gradient(170deg,var(--paper),#efd9ae);border:6px solid var(--green);outline:3px solid var(--turmeric);border-radius:20px;max-width:1060px;width:100%;text-align:center;padding:26px 38px;box-shadow:0 18px 50px #000}
+  .sheet h2{font-size:64px;letter-spacing:3px;color:var(--green)}
+  .sheet h2 span{color:var(--brick)}
+  .sheet .sub{font-size:21px;font-style:italic;margin:6px 0 12px}
+  .sheet p{font-size:17px;line-height:1.45;margin:7px auto;max-width:880px}
+  .sheet .big{font-size:24px;font-weight:bold}
+  .minicards{display:flex;gap:14px;justify-content:center;margin:14px 0}
+  .boons{display:flex;gap:16px;justify-content:center;margin:16px 0}
+  .boon{width:270px;background:var(--paper);border:4px solid var(--turmeric);border-radius:16px;padding:18px 14px;cursor:pointer;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+  .boon:hover{transform:translateY(-6px);border-color:var(--brick)}
+  .boon .stamp{font-size:40px}
+  .boon b{display:block;font-size:21px;margin:6px 0;color:var(--green)}
+  .boon p{font-size:15px}
+  kbd{background:var(--ink);color:var(--cream);border-radius:4px;padding:0 6px;font-family:monospace}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>KOPITIAM <span>CLASH</span> 1978</h1>
+    <div class="rep"><b>You · Reputation <span id="repYou">20</span></b><div class="bar"><i id="barYou" style="width:100%"></i></div></div>
+    <div class="pill" id="roundPill">Round 1/9 · Trick 1/3</div>
+    <div class="rep"><b>Ahok the Bandar · <span id="repFoe">20</span></b><div class="bar foe"><i id="barFoe" style="width:100%"></i></div></div>
+  </header>
+
+  <div class="rowlabel"><span>☕ AHOK'S HAND — face up, he is watching you</span><span class="read" id="reads">Ahok reads: nothing yet</span></div>
+  <div class="hand" id="foeHand"></div>
+
+  <div id="table">
+    <div id="trick">
+      <div class="slot">YOUR SERVE<div id="slotYou"><div class="empty">pick a card below</div></div></div>
+      <div id="vs">VS</div>
+      <div class="slot">AHOK SERVES<div id="slotFoe"><div class="empty">waiting…</div></div></div>
+    </div>
+    <div id="side">
+      <div class="panel"><b class="title" id="weatherTitle">🌧 HUJAN — Rain</b><span id="weatherText">Teh cards +2 while the rain drums the zinc roof.</span></div>
+      <div class="panel" id="wheel">KOPI &gt; ROTI &gt; TELUR &gt; TEH &gt; KOPI<br><small>counter suit +2 · Set Pagi kopi+roti +3 · Meja Penuh 3 of a suit +5</small></div>
+      <div class="panel"><b class="title" id="regularTitle">Regular: Pak Long</b><span id="regularText">wants KOPI this round (+1).</span></div>
+      <div class="panel"><b class="title">Your serves this round</b><span id="comboTrack">— combo tracker: kopi+roti = Set Pagi, 3 of a suit = Meja Penuh</span></div>
+      <div class="panel" id="log">Morning rush, Pontianak, 1978. Serve the regulars, guard your reputation.</div>
+    </div>
+  </div>
+
+  <div class="rowlabel"><span>YOUR HAND — click a card or press 1–5</span><span class="read" id="senPill">Sen budget: 3</span></div>
+  <div class="hand" id="yourHand"></div>
+
+  <div id="controls">
+    <button id="hintBtn">Hint (H)</button>
+    <button id="restartBtn">Restart (R)</button>
+    <span>36 menu cards · 4 suits · 5 regulars · 9 rounds · 12 boons · score <b id="score">0</b></span>
+  </div>
+</div>
+
+<div class="overlay" id="titleOv"><div class="sheet">
+  <h2>KOPITIAM <span>CLASH</span> 1978</h2>
+  <div class="sub">Pontianak, dawn. Two warung kopi, one street of thirsty regulars.</div>
+  <div class="minicards" id="titleCards"></div>
+  <p class="big">36 menu cards · 4-suit counter wheel · 5 named regulars · 9 morning-rush rounds · 12 campaign boons</p>
+  <p>Serve a card each trick within your sen budget (3 rising to 9). Counter suit beats its prey for <b>+2</b>:
+  <b>KOPI &gt; ROTI &gt; TELUR &gt; TEH &gt; KOPI</b>. Kopi+roti makes a <b>Set Pagi +3</b>; three of one suit is a <b>Meja Penuh +5</b>.
+  Weather turns every 3 rounds, regulars ask for a suit, and Ahok the bandar <b>reads your favourite suit</b> and keeps its counter.
+  Win a round, stamp a boon. Reputation 20 against 20 — first to zero, or best after round 9, takes the street.</p>
+  <p>Click a card or press <kbd>1</kbd>–<kbd>5</kbd> · <kbd>H</kbd> hint search · <kbd>Enter</kbd> start · <kbd>R</kbd> restart</p>
+  <button id="startBtn" style="font-size:24px;padding:12px 42px">☕ OPEN THE WARUNG</button>
+</div></div>
+
+<div class="overlay" id="boonOv"><div class="sheet">
+  <h2 style="font-size:46px">ROUND WON — <span>STAMP A BOON</span></h2>
+  <div class="sub" id="boonSub">The regulars approve. Choose 1 of 3 stamps for your campaign card.</div>
+  <div class="boons" id="boonRow"></div>
+  <p>Boons owned: <b id="boonsOwned">none yet</b> · click a stamp or press <kbd>1</kbd>–<kbd>3</kbd></p>
+</div></div>
+
+<div class="overlay" id="endOv"><div class="sheet">
+  <h2 id="endTitle">YOU WIN THE STREET!</h2>
+  <div class="sub" id="endSub"></div>
+  <p class="big" id="endStats"></p>
+  <p id="endText"></p>
+  <button id="againBtn" style="font-size:22px;padding:11px 36px">↻ NEXT MORNING (R)</button>
+</div></div>
+
+<script>
+'use strict';
+/* KOPITIAM CLASH 1978 — a card duel of rival Pontianak coffee stalls.
+   36 menu cards (4 suits x 9), counter wheel, combos, weather, a rival who
+   reads your favourite suit, hint search, 9 rounds, 12 boons. Offline, no assets. */
+const SUITS = {
+  kopi:{label:'KOPI', beats:'roti', color:'#6b3410', names:['Kopi Hitam','Kopi Susu','Kopi Tarik','Kopi O','Kopi Jahe','Kopi Kapal','Kopi Sultan','Kopi Emas','Kopi Legenda']},
+  roti:{label:'ROTI', beats:'telur', color:'#c47b12', names:['Roti Bakar','Roti Srikaya','Roti Coklat','Roti Keju','Roti Pisang','Roti Panggang','Roti Madu','Roti Raja','Roti Surga']},
+  telur:{label:'TELUR', beats:'teh', color:'#d97706', names:['Telur Rebus','Telur Asin','Telur Dadar','Telur Mata Sapi','Telur Balado','Telur Pindang','Telur Emas','Telur Naga','Telur Dewa']},
+  teh:{label:'TEH', beats:'kopi', color:'#15803d', names:['Teh Tawar','Teh Manis','Teh Tarik','Teh Jahe','Teh Susu','Teh Melati','Teh Sultan','Teh Zamrud','Teh Keraton']},
+};
+const SUIT_KEYS = Object.keys(SUITS);
+const REGULARS = [
+  {name:'Pak Long', wants:'kopi', line:'"Kopi hitam, no sugar. Like 1962."'},
+  {name:'Mei Lan', wants:'teh', line:'"Teh melati, please, before the market opens."'},
+  {name:'Bang Usop', wants:'roti', line:'"Roti srikaya. Thick. Do not be stingy."'},
+  {name:'Mak Cik Sari', wants:'telur', line:'"Telur pindang for the grandchildren."'},
+  {name:'Ah Kow', wants:'kopi', line:'"Whoever pours best gets my whole table."'},
+];
+const WEATHERS = [
+  {title:'HUJAN — Rain', text:'Teh cards +2 while the rain drums the zinc roof.', suit:'teh'},
+  {title:'PANAS — Heatwave', text:'Kopi cards +2; iced kopi flies off the counter.', suit:'kopi'},
+  {title:'PASAR RAMAI — Market Day', text:'Every card costs 1 sen less in the crowd.', suit:null},
+];
+const BOON_POOL = [
+  {id:'rep', stamp:'★', name:'Good Name', text:'+4 reputation, right now.'},
+  {id:'sen', stamp:'¢', name:'Deep Pockets', text:'+2 sen budget every trick.'},
+  {id:'kopi', stamp:'☕', name:'Kopi Master', text:'Your kopi cards +1 forever.'},
+  {id:'teh', stamp:'🍵', name:'Teh Master', text:'Your teh cards +1 forever.'},
+  {id:'roti', stamp:'🍞', name:'Roti Master', text:'Your roti cards +1 forever.'},
+  {id:'telur', stamp:'🥚', name:'Telur Master', text:'Your telur cards +1 forever.'},
+  {id:'combo', stamp:'✦', name:'Set Specialist', text:'Combos pay +2 extra points.'},
+  {id:'counter', stamp:'➤', name:'Sharp Counter', text:'Counter-suit bonus becomes +3.'},
+  {id:'hand', stamp:'✋', name:'Big Tray', text:'Hold 6 cards instead of 5.'},
+  {id:'sting', stamp:'✂', name:'Rival Scandal', text:"Ahok loses 3 reputation."},
+  {id:'cheap', stamp:'¢', name:'Wholesale Price', text:'Your cards cost 1 sen less.'},
+  {id:'regular', stamp:'♥', name:'Regulars Love You', text:"The regular's wanted suit gives +2."},
+];
+const ICONS = {
+  kopi:'<svg viewBox="0 0 60 50"><path d="M8 14h36v14a12 12 0 0 1-12 12h-12A12 12 0 0 1 8 28z" fill="#6b3410"/><path d="M44 18h4a7 7 0 0 1 0 14h-5" fill="none" stroke="#6b3410" stroke-width="4"/><path d="M18 10c0-4 4-4 4-8M30 10c0-4 4-4 4-8" stroke="#b3402a" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="26" cy="45" rx="20" ry="3" fill="#b3402a"/></svg>',
+  roti:'<svg viewBox="0 0 60 50"><path d="M10 22a12 10 0 0 1 6-18h28a12 10 0 0 1 6 18v18H10z" fill="#e0a458" stroke="#c47b12" stroke-width="3"/><path d="M20 14l4 6M30 12l4 6M40 14l4 6" stroke="#8a5a1e" stroke-width="3" stroke-linecap="round"/></svg>',
+  telur:'<svg viewBox="0 0 60 50"><ellipse cx="30" cy="26" rx="17" ry="21" fill="#fff8e7" stroke="#d97706" stroke-width="3"/><circle cx="30" cy="30" r="9" fill="#e9a820" stroke="#d97706" stroke-width="2"/></svg>',
+  teh:'<svg viewBox="0 0 60 50"><path d="M14 20h30l-4 22H18z" fill="#15803d"/><path d="M44 24l10-6-2 8-8 2z" fill="#15803d"/><path d="M14 24H6l4 8h6z" fill="#14532d"/><rect x="24" y="12" width="10" height="8" rx="3" fill="#14532d"/><path d="M22 8c0-3 3-3 3-6M34 8c0-3 3-3 3-6" stroke="#15803d" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+};
+let seed = 1978;
+function rnd(){ seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function buildDeck(){
+  const deck=[];
+  for(const s of SUIT_KEYS) for(let r=0;r<9;r++)
+    deck.push({suit:s, value:r+2, cost:r+1, name:SUITS[s].names[r]});
+  return shuffle(deck); // 36 menu cards
+}
+let G;
+function newGame(){
+  seed = 1978 + Math.floor(Math.random()*100000);
+  G = { deck:buildDeck(), discard:[], you:[], foe:[], round:1, trick:1,
+        repYou:20, repFoe:20, score:0, playedYou:[], playedFoe:[],
+        roundYou:[], roundFoe:[], tricksYou:0, tricksFoe:0,
+        boons:[], suitBonus:{}, senBonus:0, comboBonus:0, counterBonus:2,
+        handSize:5, cheap:0, regularBonus:1, phase:'title', hint:-1, lastYou:null, lastFoe:null };
+  deal();
+}
+function weather(){ return WEATHERS[Math.floor((G.round-1)/3)]; }
+function regular(){ return REGULARS[(G.round-1)%REGULARS.length]; }
+function senBudget(){ return Math.min(9, 2+G.round+G.senBonus); }
+function effCost(card, mine){
+  let c = card.cost;
+  if(weather().suit===null) c -= 1;
+  if(mine) c -= G.cheap;
+  return Math.max(1, c);
+}
+function effValue(card, foeCard, mine){
+  let v = card.value;
+  if(weather().suit===card.suit) v += 2;
+  if(mine && G.suitBonus[card.suit]) v += G.suitBonus[card.suit];
+  if(mine && regular().wants===card.suit) v += G.regularBonus;
+  if(foeCard && SUITS[card.suit].beats===foeCard.suit) v += G.counterBonus;
+  return v;
+}
+function draw(hand){
+  while(hand.length < G.handSize){
+    if(!G.deck.length){ G.deck = shuffle(G.discard); G.discard=[]; }
+    if(!G.deck.length) break;
+    hand.push(G.deck.pop());
+  }
+}
+function deal(){ draw(G.you); draw(G.foe); }
+function favouriteSuit(){
+  const count={}; let best=null, n=0;
+  for(const s of G.playedYou){ count[s]=(count[s]||0)+1; if(count[s]>n){n=count[s];best=s;} }
+  return n>=2 ? best : null;
+}
+function legal(hand, mine){
+  const budget = senBudget();
+  const ok = hand.map((c,i)=>effCost(c,mine)<=budget ? i : -1).filter(i=>i>=0);
+  if(ok.length) return ok;
+  let cheapest=0; hand.forEach((c,i)=>{ if(effCost(c,mine)<effCost(hand[cheapest],mine)) cheapest=i; });
+  return [cheapest]; // utang: the stall lets you owe the difference
+}
+/* Ahok reads your favourite suit and keeps its counter in hand; when you serve,
+   he answers with the cheapest card that beats you, favouring that counter. */
+function aiPick(yourCard){
+  const fav = favouriteSuit();
+  const counterOfFav = fav ? SUIT_KEYS.find(s=>SUITS[s].beats===fav) : null;
+  let best=-1, bestScore=-1e9;
+  for(const i of legal(G.foe,false)){
+    const c=G.foe[i];
+    const margin = effValue(c,yourCard,false) - effValue(yourCard,c,true);
+    let s = margin>0 ? 100-margin*4 : margin*6;      // win cheaply, lose cheaply
+    if(counterOfFav && c.suit===counterOfFav) s += 18; // the read: counter your habit
+    if(SUITS[c.suit].beats===yourCard.suit) s += 10;
+    s -= effCost(c,false);
+    if(s>bestScore){ bestScore=s; best=i; }
+  }
+  return best;
+}
+/* Hint search: evaluate every legal card against Ahok's whole face-up hand. */
+function hintPick(){
+  let best=-1, bestScore=-1e9, why='';
+  for(const i of legal(G.you,true)){
+    const c=G.you[i]; let wins=0, marginSum=0;
+    for(const f of G.foe){
+      const m = effValue(c,f,true) - effValue(f,c,false);
+      marginSum += m; if(m>0) wins++;
+    }
+    let s = wins*10 + marginSum - effCost(c,true)*1.5;
+    if(regular().wants===c.suit) s += 4;
+    const roundSuits=[...G.roundYou, c.suit];
+    if(roundSuits.includes('kopi') && roundSuits.includes('roti')) s += 6;
+    if(roundSuits.filter(x=>x===c.suit).length>=3) s += 9;
+    if(s>bestScore){ bestScore=s; best=i;
+      why = `${c.name} (${SUITS[c.suit].label} ${c.value}) beats ${wins}/${G.foe.length} of Ahok's cards` +
+            (regular().wants===c.suit ? ` and ${regular().name} asked for it` : '') + '.';
+    }
+  }
+  return {index:best, why};
+}
+const $=id=>document.getElementById(id);
+function cardHTML(card, opts={}){
+  const cost = opts.mine!==undefined ? effCost(card, opts.mine) : card.cost;
+  return `<div class="card ${card.suit}${opts.small?' small':''}${opts.cls?' '+opts.cls:''}" ${opts.onclick?`onclick="${opts.onclick}"`:''}>
+    <div class="top"><div class="val">${card.value}</div><div class="cost">${cost}<small>SEN</small></div></div>
+    <div class="icon">${ICONS[card.suit]}</div>
+    <div class="suit">${SUITS[card.suit].label}</div>
+    ${opts.small?'':`<div class="name">${card.name}</div>`}
+    ${opts.key?`<div class="key">${opts.key}</div>`:''}
+    <div class="beats">beats ${SUITS[SUITS[card.suit].beats].label}</div></div>`;
+}
+function log(msg){ $('log').innerHTML = msg; }
+let audioCtx=null;
+function beep(freq, dur=0.12, type='sine', gain=0.08){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq;
+    g.gain.setValueAtTime(gain, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+dur);
+    o.connect(g).connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){/* sound is a garnish, never a blocker */}
+}
+function pourSound(){ beep(520,.09,'triangle'); setTimeout(()=>beep(780,.12,'triangle'),80); }
+function bellSound(){ beep(1318,.35,'sine',.1); setTimeout(()=>beep(1760,.4,'sine',.07),110); }
+function render(){
+  $('repYou').textContent=G.repYou; $('repFoe').textContent=G.repFoe;
+  $('barYou').style.width=Math.max(0,G.repYou/20*100)+'%';
+  $('barFoe').style.width=Math.max(0,G.repFoe/20*100)+'%';
+  $('roundPill').textContent=`Round ${G.round}/9 · Trick ${G.trick}/3`;
+  $('score').textContent=G.score;
+  $('senPill').textContent=`Sen budget: ${senBudget()} sen`;
+  const w=weather(); $('weatherTitle').textContent=w.title; $('weatherText').textContent=w.text;
+  const r=regular(); $('regularTitle').textContent=`Regular: ${r.name}`;
+  $('regularText').textContent=`wants ${SUITS[r.wants].label} this round (+${G.regularBonus}). ${r.line}`;
+  const fav=favouriteSuit();
+  $('reads').textContent = fav
+    ? `Ahok reads: you favour ${SUITS[fav].label} — he keeps ${SUITS[SUIT_KEYS.find(s=>SUITS[s].beats===fav)].label}`
+    : 'Ahok reads: nothing yet';
+  $('foeHand').innerHTML = G.foe.map(c=>cardHTML(c,{small:true,mine:false})).join('');
+  const ok = G.phase==='play' ? legal(G.you,true) : [];
+  $('yourHand').innerHTML = G.you.map((c,i)=>cardHTML(c,{
+    mine:true, key:i+1,
+    cls:(ok.includes(i)?'playable':'locked')+(G.hint===i?' hinted':''),
+    onclick: ok.includes(i)?`playCard(${i})`:''
+  })).join('');
+  const combo = comboPoints(G.roundYou);
+  $('comboTrack').textContent = (G.roundYou.length ? G.roundYou.map(s=>SUITS[s].label).join(' + ') : 'nothing served yet')
+    + (combo.notes.length ? ` → ${combo.notes.join(' + ')} ready!` : ' · kopi+roti = Set Pagi +3, 3 of a suit = Meja Penuh +5');
+  $('slotYou').innerHTML = G.lastYou ? cardHTML(G.lastYou,{small:true,mine:true}) : '<div class="empty">pick a card below</div>';
+  $('slotFoe').innerHTML = G.lastFoe ? cardHTML(G.lastFoe,{small:true,mine:false}) : '<div class="empty">waiting…</div>';
+}
+function comboPoints(suits){
+  let pts=0; const notes=[];
+  if(suits.includes('kopi') && suits.includes('roti')){ pts+=3; notes.push('Set Pagi +3'); }
+  for(const s of SUIT_KEYS) if(suits.filter(x=>x===s).length>=3){ pts+=5; notes.push('Meja Penuh +5'); }
+  return {pts, notes};
+}
+function playCard(i){
+  if(G.phase!=='play' || !legal(G.you,true).includes(i)) return;
+  G.hint=-1;
+  const mine=G.you.splice(i,1)[0];
+  const foeIdx=aiPick(mine);
+  const foe=G.foe.splice(foeIdx,1)[0];
+  G.lastYou=mine; G.lastFoe=foe;
+  G.playedYou.push(mine.suit); G.playedFoe.push(foe.suit);
+  G.roundYou.push(mine.suit); G.roundFoe.push(foe.suit);
+  const myV=effValue(mine,foe,true), foeV=effValue(foe,mine,false);
+  const margin=myV-foeV;
+  pourSound();
+  let msg=`You serve <b>${mine.name}</b> (${myV}) vs <b>${foe.name}</b> (${foeV}). `;
+  if(margin>0){
+    const dmg = margin>=6?3:margin>=3?2:1;
+    G.repFoe-=dmg; G.score+=margin; G.tricksYou++;
+    msg+=`<b>You win the trick!</b> Ahok loses ${dmg} reputation.`;
+    if(SUITS[mine.suit].beats===foe.suit) msg+=' Counter suit!';
+  }else if(margin<0){
+    const dmg = -margin>=6?3:-margin>=3?2:1;
+    G.repYou-=dmg; G.tricksFoe++;
+    msg+=`<b>Ahok wins the trick.</b> You lose ${dmg} reputation.`;
+    if(SUITS[foe.suit].beats===mine.suit) msg+=' He countered you — he is reading you.';
+  }else{ msg+='A draw — the regulars shrug and sip.'; }
+  G.discard.push(mine,foe);
+  render(); log(msg);
+  G.phase='between';
+  setTimeout(afterTrick, 900);
+}
+function afterTrick(){
+  if(G.repFoe<=0) return endGame(true,'Ahok\'s reputation hit zero — his stools sit empty.');
+  if(G.repYou<=0) return endGame(false,'Your reputation hit zero — the regulars drift to Ahok\'s stall.');
+  if(G.trick<3){ G.trick++; G.lastYou=G.lastFoe=null; deal(); G.phase='play'; render(); return; }
+  // round end: combos
+  const myCombo=comboPoints(G.roundYou), foeCombo=comboPoints(G.roundFoe);
+  if(myCombo.pts){ const p=myCombo.pts+G.comboBonus; G.score+=p; G.repFoe-=Math.ceil(p/3);
+    log(`Combo! ${myCombo.notes.join(' + ')} = +${p} points, Ahok -${Math.ceil(p/3)} reputation.`); bellSound(); }
+  if(foeCombo.pts){ G.repYou-=Math.ceil(foeCombo.pts/3); }
+  render();
+  if(G.repFoe<=0) return endGame(true,'A combo finished Ahok — his reputation hit zero.');
+  if(G.repYou<=0) return endGame(false,'Ahok\'s combo finished you — reputation zero.');
+  const wonRound = G.tricksYou>G.tricksFoe || (G.tricksYou===G.tricksFoe && myCombo.pts>=foeCombo.pts);
+  setTimeout(()=>{
+    if(G.round>=9){
+      return endGame(G.repYou>=G.repFoe, G.repYou>=G.repFoe
+        ? 'Nine rounds served and your name still stands tallest on the street.'
+        : 'Nine rounds served, but Ahok\'s name stands taller.');
+    }
+    if(wonRound) offerBoons(); else { log('Ahok took that round. No stamp — serve better.'); nextRound(); }
+  }, myCombo.pts||foeCombo.pts ? 1100 : 350);
+}
+function nextRound(){
+  G.round++; G.trick=1; G.tricksYou=0; G.tricksFoe=0;
+  G.roundYou=[]; G.roundFoe=[]; G.lastYou=G.lastFoe=null;
+  deal(); G.phase='play'; render();
+  log(`Round ${G.round}: ${weather().title}. ${regular().name} wants ${SUITS[regular().wants].label}. Sen budget ${senBudget()}.`);
+}
+function offerBoons(){
+  G.phase='boon';
+  const pool=BOON_POOL.filter(b=>!G.boons.includes(b.id));
+  const picks=shuffle([...pool]).slice(0,3);
+  G.boonPicks=picks;
+  $('boonsOwned').textContent = G.boons.length
+    ? G.boons.map(id=>BOON_POOL.find(b=>b.id===id).name).join(', ') : 'none yet';
+  $('boonRow').innerHTML = picks.map((b,i)=>
+    `<div class="boon" onclick="takeBoon(${i})"><div class="stamp">${b.stamp}</div><b>${i+1}. ${b.name}</b><p>${b.text}</p></div>`).join('');
+  $('boonOv').classList.add('show'); bellSound();
+}
+function takeBoon(i){
+  if(G.phase!=='boon') return;
+  const b=G.boonPicks[i]; G.boons.push(b.id);
+  if(b.id==='rep') G.repYou=Math.min(24,G.repYou+4);
+  if(b.id==='sen') G.senBonus+=2;
+  if(['kopi','teh','roti','telur'].includes(b.id)) G.suitBonus[b.id]=(G.suitBonus[b.id]||0)+1;
+  if(b.id==='combo') G.comboBonus+=2;
+  if(b.id==='counter') G.counterBonus=3;
+  if(b.id==='hand') G.handSize=6;
+  if(b.id==='sting') G.repFoe-=3;
+  if(b.id==='cheap') G.cheap+=1;
+  if(b.id==='regular') G.regularBonus=2;
+  $('boonOv').classList.remove('show');
+  if(G.repFoe<=0) return endGame(true,'The scandal stamp emptied Ahok\'s stall.');
+  log(`Stamped: <b>${b.name}</b>. ${b.text}`);
+  nextRound();
+}
+function endGame(won, reason){
+  G.phase= won?'win':'loss';
+  $('endTitle').innerHTML = won ? '🏆 YOU WIN THE STREET!' : '🌧 AHOK TAKES THE STREET';
+  $('endSub').textContent = won ? 'KOPITIAM CLASH 1978 — champion of the morning rush'
+                                : 'KOPITIAM CLASH 1978 — the stools are empty today';
+  $('endStats').textContent = `Reputation ${G.repYou} vs ${G.repFoe} · Score ${G.score} · Round ${G.round}/9 · Boons stamped ${G.boons.length}`;
+  $('endText').textContent = reason + (won
+    ? ' Pak Long raises his kopi hitam to you. Mei Lan, Bang Usop, Mak Cik Sari and Ah Kow all take your stools tomorrow.'
+    : ' Pak Long shakes his head over his kopi. Shuffle the menu and open again tomorrow — press R.');
+  $('endOv').classList.add('show');
+  if(won) bellSound(); else beep(196,.5,'sawtooth',.05);
+  render();
+}
+function startGame(){
+  $('titleOv').classList.remove('show');
+  $('endOv').classList.remove('show');
+  $('boonOv').classList.remove('show');
+  newGame(); G.phase='play'; render();
+  log(`Round 1: ${weather().title}. ${regular().name} wants ${SUITS[regular().wants].label}. Sen budget ${senBudget()} — cheap cards first, legend cards later.`);
+  pourSound();
+}
+function showHint(){
+  if(G.phase!=='play') return;
+  const h=hintPick(); G.hint=h.index; render();
+  log(`<b>Hint search:</b> ${h.why} Press ${h.index+1} or click it.`);
+  beep(990,.1,'sine',.05);
+}
+document.addEventListener('keydown', e=>{
+  const k=e.key.toLowerCase();
+  if(k==='r'){ startGame(); return; }
+  if(G.phase==='title' && (k==='enter'||k===' ')){ startGame(); return; }
+  if((G.phase==='win'||G.phase==='loss') && k==='enter'){ startGame(); return; }
+  if(k==='h'){ showHint(); return; }
+  const n=parseInt(k,10);
+  if(G.phase==='play' && n>=1 && n<=G.you.length) playCard(n-1);
+  if(G.phase==='boon' && n>=1 && n<=3) takeBoon(n-1);
+});
+$('startBtn').onclick=startGame;
+$('againBtn').onclick=startGame;
+$('hintBtn').onclick=showHint;
+$('restartBtn').onclick=startGame;
+/* Deterministic showcase states for screenshots: #play #boon #win #loss */
+function showcase(state){
+  newGame(); seed=1978;
+  G.deck=buildDeck(); G.you=[]; G.foe=[]; deal();
+  if(state==='title'){
+    $('titleCards').innerHTML=['kopi','roti','telur','teh'].map((s,i)=>
+      cardHTML({suit:s,value:7+i,cost:6+i,name:SUITS[s].names[5+i]},{})).join('');
+    G.phase='title'; render(); $('titleOv').classList.add('show'); return;
+  }
+  G.round=4; G.trick=2; G.repYou=16; G.repFoe=13; G.score=27;
+  G.playedYou=['kopi','kopi','roti','kopi']; G.roundYou=['kopi'];
+  G.boons=['sen','kopi']; G.senBonus=2; G.suitBonus={kopi:1};
+  G.you=[{suit:'kopi',value:9,cost:8,name:'Kopi Emas'},{suit:'roti',value:7,cost:6,name:'Roti Madu'},
+         {suit:'teh',value:8,cost:7,name:'Teh Sultan'},{suit:'telur',value:6,cost:5,name:'Telur Pindang'},
+         {suit:'kopi',value:5,cost:4,name:'Kopi Jahe'}];
+  G.foe=[{suit:'teh',value:8,cost:7,name:'Teh Zamrud'},{suit:'roti',value:6,cost:5,name:'Roti Panggang'},
+         {suit:'telur',value:9,cost:8,name:'Telur Naga'},{suit:'kopi',value:7,cost:6,name:'Kopi Sultan'},
+         {suit:'teh',value:4,cost:3,name:'Teh Jahe'}];
+  G.lastYou={suit:'kopi',value:8,cost:7,name:'Kopi Sultan'};
+  G.lastFoe={suit:'roti',value:7,cost:6,name:'Roti Madu'};
+  G.phase='play'; render();
+  log('You serve <b>Kopi Sultan</b> (11 with counter + weather) vs <b>Roti Madu</b> (7). <b>You win the trick!</b> Ahok loses 2 reputation.');
+  if(state==='boon'){ G.phase='boon'; offerBoons(); }
+  if(state==='win'){ G.repFoe=0; G.round=9; G.score=64; G.boons=['sen','kopi','combo','counter'];
+    endGame(true,'Nine rounds served and your name still stands tallest on the street.'); }
+  if(state==='loss'){ G.repYou=0; endGame(false,'Your reputation hit zero — the regulars drift to Ahok\'s stall.'); }
+}
+showcase((location.hash||'#title').slice(1));
+</script>
+</body>
+</html>
